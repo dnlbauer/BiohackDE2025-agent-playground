@@ -19,7 +19,7 @@ OPENROUTER_MODEL=your_model_name
 
 Run the agent using:
 ```bash
-uv run agent
+uv run agent "Your query here"
 ```
 
 ## Project Structure

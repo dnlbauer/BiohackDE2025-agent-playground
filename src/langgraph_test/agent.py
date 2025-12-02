@@ -10,7 +10,7 @@ from langchain_mcp_adapters.client import MultiServerMCPClient
 from langgraph_test.callbacks import MessageLoggerCallback
 
 
-async def main():
+async def main(message: str):
     """Run the agent."""
     # Load environment variables from .env
     load_dotenv()
@@ -63,7 +63,7 @@ async def main():
             "messages": [
                 {
                     "role": "user",
-                    "content": "How many objects are in the Cordra repository?",
+                    "content": message,
                 }
             ]
         },
@@ -73,7 +73,10 @@ async def main():
 
 def cli_main():
     """Entry point wrapper for the CLI script."""
-    asyncio.run(main())
+    from sys import argv
+
+    message = " ".join(argv[1:])
+    asyncio.run(main(message))
 
 
 if __name__ == "__main__":
