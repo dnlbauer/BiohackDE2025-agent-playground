@@ -1,19 +1,16 @@
 """CLI entry point for the LangGraph test agent."""
 
+import asyncio
 import os
 from dotenv import load_dotenv
 from langchain_openai import ChatOpenAI
 from langchain.agents import create_agent
+from langchain_mcp_adapters.client import MultiServerMCPClient
 
 from langgraph_test.callbacks import MessageLoggerCallback
 
 
-def get_weather(city: str) -> str:
-    """Get weather for a given city."""
-    return f"It's always sunny in {city}!"
-
-
-def main():
+async def main():
     """Run the agent."""
     # Load environment variables from .env
     load_dotenv()
@@ -27,10 +24,25 @@ def main():
         callbacks=[MessageLoggerCallback()],
     )
 
+    # Initialize MCP client with Cordra server
+    mcp_client = MultiServerMCPClient({
+        "cordra": {
+            "transport": "stdio",
+            "command": "uvx",
+            "args": ["cordra-mcp"],
+            "env": {
+                "CORDRA_BASE_URL": os.getenv("CORDRA_BASE_URL"),
+            }
+        }
+    })
+
+    # Load tools from Cordra MCP server
+    tools = await mcp_client.get_tools()
+
     agent = create_agent(
         model=llm,
-        tools=[get_weather],
-        system_prompt="You are a helpful assistant",
+        tools=tools,
+        system_prompt="You are a helpful assistant with access to the Cordra repository at wildlive.senckenberg.de. You can search and count objects in the repository.",
     )
 
     # Run the agent
@@ -38,11 +50,16 @@ def main():
     print("Starting agent execution...")
     print("=" * 60)
 
-    result = agent.invoke(
-        {"messages": [{"role": "user", "content": "what is the weather in sf"}]},
+    result = await agent.ainvoke(
+        {"messages": [{"role": "user", "content": "How many objects are in the Cordra repository?"}]},
         config={"recursion_limit": 10},
     )
 
 
+def cli_main():
+    """Entry point wrapper for the CLI script."""
+    asyncio.run(main())
+
+
 if __name__ == "__main__":
-    main()
+    cli_main()
