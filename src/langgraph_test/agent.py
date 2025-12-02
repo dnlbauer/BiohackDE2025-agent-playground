@@ -25,16 +25,19 @@ async def main():
     )
 
     # Initialize MCP client with Cordra server
-    mcp_client = MultiServerMCPClient({
-        "cordra": {
-            "transport": "stdio",
-            "command": "uvx",
-            "args": ["cordra-mcp"],
-            "env": {
-                "CORDRA_BASE_URL": os.getenv("CORDRA_BASE_URL"),
+    mcp_client = MultiServerMCPClient(
+        {
+            "cordra": {
+                "transport": "stdio",
+                "command": "uvx",
+                "args": ["cordra-mcp@latest"],
+                "env": {
+                    "CORDRA_BASE_URL": os.getenv("CORDRA_BASE_URL"),
+                    "LOGLEVEL": "error",
+                },
             }
         }
-    })
+    )
 
     # Load tools from Cordra MCP server
     tools = await mcp_client.get_tools()
@@ -51,7 +54,14 @@ async def main():
     print("=" * 60)
 
     result = await agent.ainvoke(
-        {"messages": [{"role": "user", "content": "How many objects are in the Cordra repository?"}]},
+        {
+            "messages": [
+                {
+                    "role": "user",
+                    "content": "How many objects are in the Cordra repository?",
+                }
+            ]
+        },
         config={"recursion_limit": 10},
     )
 
