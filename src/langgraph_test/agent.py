@@ -42,10 +42,15 @@ async def main():
     # Load tools from Cordra MCP server
     tools = await mcp_client.get_tools()
 
+    system_prompt = (
+        "You are a helpful assistant with access to the Cordra repository at wildlive.senckenberg.de. You can search and count objects in the repository."
+        " Use the provided tools to answer user queries."
+        " Dont ask questions in your responses. Only answer the initial query."
+    )
     agent = create_agent(
         model=llm,
         tools=tools,
-        system_prompt="You are a helpful assistant with access to the Cordra repository at wildlive.senckenberg.de. You can search and count objects in the repository.",
+        system_prompt=system_prompt,
     )
 
     # Run the agent
